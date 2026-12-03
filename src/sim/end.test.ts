@@ -46,6 +46,11 @@ describe('end of the game: the last ascend', () => {
     expect(r.ascends[1].segmentT).toBeGreaterThan(60);
     expect(r.ascends[1].t).toBeCloseTo(r.ascends[0].t + r.ascends[1].segmentT);
     expect(r.end.t).toBe(r.ascends[1].t);
+    // The last sample is the run as it ended (before the last reset), not a fresh stick.
+    const last = r.samples[r.samples.length - 1];
+    expect(last.tick).toBe(r.ascends[1].tick);
+    expect(last.best).toBe(r.ascends[1].best);
+    expect(last.ascends).toBe(1);
     expect(r.totals.ticks).toBe(r.ascends[1].tick);
     for (let i = 1; i < r.samples.length; i++) {
       expect(r.samples[i].tick).toBeGreaterThan(r.samples[i - 1].tick);

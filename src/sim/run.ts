@@ -67,6 +67,9 @@ export function runWithState(run: ResolvedRun): { state: GameState; result: RunR
         });
         trackBest(tr, state, now);
         if (until > 0 && state.ascends - startAscends >= until) {
+          // The last sample is the run as it ended, not the fresh start after the reset
+          // (`bestLog` and `ascends` still show the reset itself).
+          if (tr.samples[tr.samples.length - 1].tick !== now) sample(tr, prev, now);
           finished = true;
           break;
         }
