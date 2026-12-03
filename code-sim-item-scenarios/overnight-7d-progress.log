@@ -1,0 +1,62 @@
+[2026-12-03T20:53:46.336Z] start · 60 runs · game v0.5.0 · variants: idle, idle-greedy, idle-greedy-asap, greedy, cheap-first, items-never, items-game, items-power, items-tier, items-first, items-power-unlucky, items-power-lucky · seeds 1–5 · finished at 5 ascends, cap 7d of play · 7 worker(s) · writing /tmp/claude-1000/-home-redpanda--t3-worktrees-browser-afk-game-code-sim-bots-437c2b2afa8d5b09/827b6313-8d8a-4611-a0ff-1238626fab40/scratchpad/full2/overnight-20261203-2253
+[2026-12-03T20:53:53.174Z] 1/60 idle-greedy seed 1: finished in 3h 47m · 1224 purchases · 6.7 s
+[2026-12-03T20:53:54.350Z] 2/60 idle-greedy seed 2: finished in 4h 27m · 1240 purchases · 7.9 s
+[2026-12-03T20:54:00.994Z] 3/60 idle-greedy seed 3: finished in 3h 57m · 1241 purchases · 7.7 s
+[2026-12-03T20:54:03.382Z] 4/60 idle-greedy seed 4: finished in 4h 09m · 1239 purchases · 8.9 s
+[2026-12-03T20:54:08.855Z] 5/60 idle-greedy-asap seed 1: finished in 2h 48m · 980 purchases · 5.4 s
+[2026-12-03T20:54:09.868Z] 6/60 idle-greedy seed 5: finished in 4h 10m · 1254 purchases · 8.8 s
+[2026-12-03T20:54:13.536Z] 7/60 idle seed 2: cap reached with 0 ascend(s) · 0 purchases · 27.1 s
+[2026-12-03T20:54:14.833Z] 8/60 idle-greedy-asap seed 2: finished in 3h 04m · 987 purchases · 5.9 s
+[2026-12-03T20:54:15.285Z] 9/60 idle-greedy-asap seed 3: finished in 2h 53m · 992 purchases · 5.3 s
+[2026-12-03T20:54:15.293Z] 10/60 idle seed 5: cap reached with 0 ascend(s) · 0 purchases · 28.8 s
+[2026-12-03T20:54:15.604Z] 11/60 idle seed 3: cap reached with 0 ascend(s) · 0 purchases · 29.2 s
+[2026-12-03T20:54:15.634Z] 12/60 idle seed 1: cap reached with 0 ascend(s) · 0 purchases · 29.2 s
+[2026-12-03T20:54:16.595Z] 13/60 idle seed 4: cap reached with 0 ascend(s) · 0 purchases · 30.1 s
+[2026-12-03T20:54:21.388Z] 14/60 idle-greedy-asap seed 4: finished in 4h 09m · 1025 purchases · 7.8 s
+[2026-12-03T20:54:21.888Z] 15/60 idle-greedy-asap seed 5: finished in 3h 16m · 991 purchases · 7.0 s
+[2026-12-03T20:54:25.106Z] 16/60 greedy seed 1: finished in 10h 34m · 1202 purchases · 9.7 s
+[2026-12-03T20:54:26.681Z] 17/60 greedy seed 4: finished in 11h 29m · 1198 purchases · 10.9 s
+[2026-12-03T20:54:27.551Z] 18/60 greedy seed 3: finished in 13h 11m · 1161 purchases · 11.8 s
+[2026-12-03T20:54:27.698Z] 19/60 greedy seed 5: finished in 11h 45m · 1209 purchases · 11.0 s
+[2026-12-03T20:54:28.644Z] 20/60 cheap-first seed 2: finished in 5h 46m · 1939 purchases · 6.7 s
+[2026-12-03T20:54:28.796Z] 21/60 cheap-first seed 1: finished in 5h 55m · 1957 purchases · 7.3 s
+[2026-12-03T20:54:31.944Z] 22/60 greedy seed 2: finished in 19h 43m · 1239 purchases · 16.5 s
+[2026-12-03T20:54:32.648Z] 23/60 cheap-first seed 3: finished in 6h 19m · 2018 purchases · 7.5 s
+[2026-12-03T20:54:34.135Z] 24/60 cheap-first seed 4: finished in 5h 37m · 1953 purchases · 7.3 s
+[2026-12-03T20:54:34.790Z] 25/60 cheap-first seed 5: finished in 5h 21m · 1910 purchases · 7.1 s
+[2026-12-03T20:54:35.001Z] 26/60 items-never seed 1: finished in 7h 32m · 1299 purchases · 7.2 s
+[2026-12-03T20:54:35.702Z] 27/60 items-never seed 2: finished in 7h 25m · 1303 purchases · 7.0 s
+[2026-12-03T20:54:36.067Z] 28/60 items-never seed 3: finished in 7h 30m · 1297 purchases · 7.2 s
+[2026-12-03T20:54:39.696Z] 29/60 items-never seed 4: finished in 7h 34m · 1293 purchases · 7.6 s
+[2026-12-03T20:54:39.703Z] 30/60 items-never seed 5: finished in 7h 13m · 1276 purchases · 6.9 s
+[2026-12-03T20:54:41.933Z] 31/60 items-game seed 1: finished in 7h 32m · 1299 purchases · 7.7 s
+[2026-12-03T20:54:42.398Z] 32/60 items-game seed 2: finished in 7h 25m · 1303 purchases · 7.5 s
+[2026-12-03T20:54:42.467Z] 33/60 items-game seed 3: finished in 7h 30m · 1297 purchases · 7.3 s
+[2026-12-03T20:54:43.344Z] 34/60 items-game seed 4: finished in 7h 34m · 1293 purchases · 7.5 s
+[2026-12-03T20:54:43.370Z] 35/60 items-game seed 5: finished in 7h 13m · 1276 purchases · 7.2 s
+[2026-12-03T20:54:49.272Z] 36/60 items-power seed 2: finished in 4h 27m · 1240 purchases · 9.5 s
+[2026-12-03T20:54:49.294Z] 37/60 items-power seed 1: finished in 3h 47m · 1224 purchases · 9.5 s
+[2026-12-03T20:54:51.039Z] 38/60 items-power seed 3: finished in 3h 57m · 1241 purchases · 9.0 s
+[2026-12-03T20:54:52.395Z] 39/60 items-power seed 5: finished in 4h 10m · 1254 purchases · 9.8 s
+[2026-12-03T20:54:52.632Z] 40/60 items-power seed 4: finished in 4h 09m · 1239 purchases · 10.1 s
+[2026-12-03T20:54:53.808Z] 41/60 items-tier seed 1: finished in 4h 28m · 1215 purchases · 10.4 s
+[2026-12-03T20:54:54.773Z] 42/60 items-tier seed 2: finished in 5h 47m · 1270 purchases · 11.3 s
+[2026-12-03T20:55:00.832Z] 43/60 items-tier seed 3: finished in 6h 04m · 1270 purchases · 11.4 s
+[2026-12-03T20:55:01.210Z] 44/60 items-tier seed 4: finished in 5h 44m · 1261 purchases · 11.8 s
+[2026-12-03T20:55:03.951Z] 45/60 items-tier seed 5: finished in 6h 03m · 1287 purchases · 12.8 s
+[2026-12-03T20:55:06.178Z] 46/60 items-first seed 2: finished in 6h 14m · 1269 purchases · 13.4 s
+[2026-12-03T20:55:06.354Z] 47/60 items-first seed 1: finished in 6h 37m · 1292 purchases · 13.8 s
+[2026-12-03T20:55:06.377Z] 48/60 items-first seed 3: finished in 6h 20m · 1283 purchases · 12.4 s
+[2026-12-03T20:55:06.765Z] 49/60 items-first seed 4: finished in 6h 18m · 1261 purchases · 11.9 s
+[2026-12-03T20:55:11.216Z] 50/60 items-power-unlucky seed 1: finished in 4h 02m · 1246 purchases · 9.9 s
+[2026-12-03T20:55:14.436Z] 51/60 items-first seed 5: finished in 6h 18m · 1298 purchases · 13.5 s
+[2026-12-03T20:55:15.084Z] 52/60 items-power-lucky seed 1: finished in 3h 01m · 1240 purchases · 8.2 s
+[2026-12-03T20:55:15.142Z] 53/60 items-power-unlucky seed 2: finished in 5h 31m · 1238 purchases · 11.1 s
+[2026-12-03T20:55:15.478Z] 54/60 items-power-unlucky seed 4: finished in 4h 16m · 1230 purchases · 9.0 s
+[2026-12-03T20:55:15.552Z] 55/60 items-power-unlucky seed 5: finished in 3h 27m · 1208 purchases · 9.1 s
+[2026-12-03T20:55:16.247Z] 56/60 items-power-unlucky seed 3: finished in 4h 22m · 1234 purchases · 10.0 s
+[2026-12-03T20:55:18.101Z] 57/60 items-power-lucky seed 2: finished in 3h 22m · 1232 purchases · 6.8 s
+[2026-12-03T20:55:20.352Z] 58/60 items-power-lucky seed 4: finished in 3h 19m · 1271 purchases · 5.2 s
+[2026-12-03T20:55:20.570Z] 59/60 items-power-lucky seed 3: finished in 3h 56m · 1233 purchases · 6.0 s
+[2026-12-03T20:55:20.695Z] 60/60 items-power-lucky seed 5: finished in 3h 43m · 1248 purchases · 5.4 s
+[2026-12-03T20:55:22.784Z] done · 60 ok, 0 failed · 96.4 s · /tmp/claude-1000/-home-redpanda--t3-worktrees-browser-afk-game-code-sim-bots-437c2b2afa8d5b09/827b6313-8d8a-4611-a0ff-1238626fab40/scratchpad/full2/overnight-20261203-2253/summary.md
