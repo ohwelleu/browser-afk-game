@@ -9,6 +9,7 @@
 import { stackedArea } from './chart/area.ts';
 import { dotRange, stackedBars } from './chart/bar.ts';
 import {
+  quantileWithNever,
   ascendSweepKey,
   band,
   durationOf,
@@ -912,12 +913,14 @@ export function buildReport(input: ReportInput): string {
   );
 
   const s0 = timelineSection(ctx, variants);
+  const sF = finishSection(ctx, variants, styles, scales, legendVariants);
 
   header += filters;
   const body = [
     `<section aria-label="Key numbers">${kpis}</section>`,
     `<div style="height:16px"></div>`,
     s0,
+    sF,
     s1,
     s2,
     s3,
@@ -950,6 +953,86 @@ ${body}
 </body>
 </html>
 `;
+}
+
+/**
+ * "Time to finish and power": per variant, the time to finish the game (the
+ * last reset; runs that hit the cap count as "never"), and the power curve
+ * (effective DPS over play time, median and p10–p90).
+ */
+function finishSection(
+  ctx: Ctx,
+  variants: ReportVariant[],
+  styles: SeriesStyle[],
+  scales: ScaleType[],
+  legend: LegendItem[],
+): string {
+  if (!variants.some((v) => v.runs.some((r) => r.end))) return '';
+  const finish = variants.map((v) => {
+    const ts = v.runs.map((r) => (r.end?.reason === 'finished' ? r.end.t : Infinity));
+    return {
+      lo: quantileWithNever(ts, 0.1),
+      mid: quantileWithNever(ts, 0.5),
+      hi: quantileWithNever(ts, 0.9),
+      never: ts.filter((t) => !Number.isFinite(t)).length,
+      runs: ts.length,
+    };
+  });
+  let html = ctx.plot(
+    dotRange({
+      title: 'Time to finish the game',
+      items: variants.map((v, i) => ({
+        ...styles[i],
+        label: v.label,
+        ...finish[i],
+        note: finish[i].never
+          ? `${finish[i].never} of ${finish[i].runs} runs not finished`
+          : undefined,
+      })),
+      y: { type: 'log', kind: 'time', label: 'Play time to the last reset' },
+      missingText: 'not finished',
+    }),
+  );
+  html += legendHtml(legend);
+  for (const xs of scales) {
+    html += ctx.plot(
+      lineChart({
+        title: 'Power over play time',
+        x: { type: xs, kind: 'time', label: 'play time' },
+        y: { type: 'log', kind: 'number', label: 'Effective damage per second' },
+        series: variants.map((v, i) => {
+          const b = band(v, (x) => x.dpsEff);
+          return {
+            ...styles[i],
+            label: v.label,
+            points: b.map((p) => ({ x: p.x, y: p.mid })),
+            band: b.map((p) => ({ x: p.x, lo: p.lo, hi: p.hi })),
+          };
+        }),
+        endLabels: true,
+      }),
+      { xscale: xs },
+    );
+  }
+  html += details(
+    table(
+      ['Variant', 'Time to finish (median)', 'p10', 'p90', 'Not finished', 'Best DPS (median)'],
+      variants.map((v, i) => [
+        v.label,
+        Number.isFinite(finish[i].mid) ? fmtDuration(finish[i].mid) : 'not finished',
+        fmtDuration(finish[i].lo),
+        fmtDuration(finish[i].hi),
+        `${finish[i].never} of ${finish[i].runs}`,
+        fmtNum(median(v.runs.map((r) => Math.max(0, ...r.samples.map((x) => x.dpsEff ?? 0))))),
+      ]),
+    ),
+  );
+  return card(
+    'finish',
+    'Time to finish and power',
+    'Top: play time to the last reset, median and p10–p90 over seeds. Bottom: effective damage per second (crits, companions and items included); it drops at every reset.',
+    html,
+  );
 }
 
 /** Timeline lanes: new things bought, upgrades, item equips and boss picks. */

@@ -50,6 +50,8 @@ describe('npm run sim:overnight', () => {
           '--experimental-strip-types',
           '--no-warnings=ExperimentalWarning',
           'scripts/sim/overnight.ts',
+          '--set',
+          'bots',
           '--bots',
           'idle,idle-greedy-asap',
           '--seeds',
@@ -81,6 +83,52 @@ describe('npm run sim:overnight', () => {
       expect(existsSync(join(base, 'report.html'))).toBe(true);
       const run = JSON.parse(readFileSync(join(base, 'runs', 'idle-seed1.json'), 'utf8'));
       expect(run.meta).toMatchObject({ bot: 'idle', seed: 1, untilAscends: 5 });
+    },
+  );
+
+  it(
+    'runs the item scenarios over the same seeds, with their own tables and report',
+    { timeout: 120_000 },
+    () => {
+      const dir = join(out, 'items');
+      const res = spawnSync(
+        process.execPath,
+        [
+          '--experimental-strip-types',
+          '--no-warnings=ExperimentalWarning',
+          'scripts/sim/overnight.ts',
+          '--set',
+          'items',
+          '--seeds',
+          '1',
+          '--seed',
+          '4',
+          '--cap',
+          '15m',
+          '--out',
+          dir,
+        ],
+        { encoding: 'utf8' },
+      );
+      expect(res.stderr).toBe('');
+      expect(res.status).toBe(0);
+      const [stampDir] = readdirSync(dir);
+      const base = join(dir, stampDir);
+      expect(readdirSync(join(base, 'runs')).sort()).toEqual(
+        ['first', 'game', 'never', 'power', 'power-lucky', 'power-unlucky', 'tier']
+          .map((p) => `items-${p}-seed4.json`)
+          .sort(),
+      );
+      const md = readFileSync(join(base, 'summary.md'), 'utf8');
+      expect(md).toContain('## Item scenarios');
+      expect(md).toContain('| items-tier | 4 |');
+      expect(existsSync(join(base, 'report-items.html'))).toBe(true);
+      expect(existsSync(join(base, 'report.html'))).toBe(false);
+      const lucky = JSON.parse(
+        readFileSync(join(base, 'runs', 'items-power-lucky-seed4.json'), 'utf8'),
+      );
+      expect(lucky.meta.spec.equip).toBe('power');
+      expect(lucky.meta.tuning['items.dropChance.mob']).toBe(0.01);
     },
   );
 
