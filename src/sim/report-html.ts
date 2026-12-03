@@ -969,7 +969,7 @@ function laneOf(kind: string, levelFrom?: number): (typeof LANES)[number] {
 function timelineSection(ctx: Ctx, variants: ReportVariant[]): string {
   let html = legendHtml([
     { color: 'var(--ink-1)', dash: '', label: 'Best stage', mark: 'line' },
-    { color: 'var(--muted)', dash: '', label: 'Waiting (saving up)', mark: 'rect' },
+    { color: 'var(--muted)', dash: '', label: 'Waiting 30 s or more', mark: 'rect' },
     { color: 'var(--ink-2)', dash: '4 3', label: 'Reset (ascend)', mark: 'line' },
     ...LANES.map((l, i) => ({ ...categorical(i), label: l, mark: 'rect' as const })),
   ]);
@@ -1015,7 +1015,7 @@ function timelineSection(ctx: Ctx, variants: ReportVariant[]): string {
         timeline({
           title: `Run timeline, ${v.label}, seed ${r.seed}`,
           x: { type: 'linear', kind: 'time', label: 'play time', domain: [0, Math.max(1, end)] },
-          stage: r.samples.map((s) => ({ x: s.t, y: s.best })),
+          stage: (r.bestLog ?? r.samples).map((s) => ({ x: s.t, y: s.best })),
           lanes,
           waits: (r.waits ?? []).map((w) => ({
             from: w.t,
@@ -1069,7 +1069,7 @@ function timelineSection(ctx: Ctx, variants: ReportVariant[]): string {
   return card(
     'timeline',
     'Run timeline',
-    'When the player buys, upgrades and waits. Line: best stage; shaded: saving up for the next choice; ticks: one per event (pick a variant and a seed above); dashed: a reset.',
+    'When the player buys, upgrades and waits. Line: best stage; shaded: 30 s or more with nothing affordable (saving up for the next choice); ticks: one per event (pick a variant and a seed above); dashed: a reset.',
     html,
   );
 }

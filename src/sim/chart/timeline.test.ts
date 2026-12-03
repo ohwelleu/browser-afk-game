@@ -27,8 +27,8 @@ const spec = (over: Partial<TimelineSpec> = {}): TimelineSpec => ({
   ],
   waits: [
     { from: 300, to: 500, tip: ['wait a'] },
-    { from: 501, to: 510, tip: ['wait b'] },
-    { from: 800, to: 800.1, tip: ['tiny'] },
+    { from: 501, to: 540, tip: ['wait b'] },
+    { from: 800, to: 820, tip: ['short'] },
   ],
   resets: [{ x: 600, label: '#1' }],
   ...over,
@@ -40,7 +40,7 @@ describe('timeline chart', () => {
     expect(out.svg.match(/class="mark"/g)).toHaveLength(3);
     expect(out.svg.match(/class="reset"/g)).toHaveLength(1);
     expect(out.svg).toContain('>#1</text>');
-    // Waits 300–500 and 501–510 touch at this scale: merged into one rect.
+    // Waits under 30 s aren't drawn.
     expect(out.svg.match(/class="wait"/g)).toHaveLength(2);
     expect(out.svg).toContain('class="line stage-line"');
     expect(out.svg).toContain('>Buys</text>');
@@ -49,7 +49,9 @@ describe('timeline chart', () => {
     expect(hover.tips.some((t) => t[0].includes('2 upgrades') && t.includes('Stick 2→3'))).toBe(
       true,
     );
-    expect(hover.tips.some((t) => t[0] === '2 waits in a row')).toBe(true);
+    expect(hover.tips.some((t) => t[0] === 'wait a')).toBe(true);
+    expect(hover.tips.some((t) => t[0] === 'wait b')).toBe(true);
+    expect(hover.tips.some((t) => t[0] === 'short')).toBe(false);
     // Lane colours come from the validated categorical slots.
     expect(out.svg).toContain('stroke:var(--s1)');
     expect(out.svg).toContain('stroke:var(--s2)');

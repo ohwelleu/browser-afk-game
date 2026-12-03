@@ -226,5 +226,7 @@ export type RunResult = {
   waits: Wait[];
   actions: BotAction[];
   drops: DropEvent[];
+  /** Every change of `best`, exact to the batch: up a stage, or back to 1.1 on an ascend. */
+  bestLog: { tick: number; t: number; best: number }[];
   totals: RunTotals;
 };

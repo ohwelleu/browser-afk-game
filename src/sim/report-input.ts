@@ -61,6 +61,7 @@ export function toReportRun(r: RunResult): ReportRun {
     actions: r.actions
       .filter((a) => (a.kind === 'equip' && a.item) || a.kind === 'pick')
       .map((a) => ({ t: a.t, kind: a.kind, target: a.target })),
+    bestLog: r.bestLog.map((b) => ({ t: b.t, best: b.best })),
     end: { ...r.end },
   };
 }

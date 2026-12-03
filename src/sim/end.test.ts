@@ -50,6 +50,10 @@ describe('end of the game: the last ascend', () => {
     for (let i = 1; i < r.samples.length; i++) {
       expect(r.samples[i].tick).toBeGreaterThan(r.samples[i - 1].tick);
     }
+    // The best-stage log drops to 1.1 exactly at each ascend, then only climbs within a segment.
+    for (const a of r.ascends) {
+      expect(r.bestLog).toContainEqual({ tick: a.tick, t: a.t, best: 1 });
+    }
     // The second segment starts over at 1.1, so `best` drops back once.
     expect(r.samples.some((s, i) => i > 0 && s.best < r.samples[i - 1].best)).toBe(true);
   });

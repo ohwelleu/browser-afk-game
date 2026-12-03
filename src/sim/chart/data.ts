@@ -84,6 +84,8 @@ export interface ReportRun {
   /** Each ascend: play time and the best stage reached before it. */
   ascends?: { t: number; level: number }[];
   waits?: ReportWait[];
+  /** Every change of the best stage (exact), for the timeline. Samples are used when missing. */
+  bestLog?: { t: number; best: number }[];
   /** Choices that aren't purchases, for the timeline: item equips and boss picks. */
   actions?: { t: number; kind: string; target: string }[];
   /** How the run ended: finished (its last ascend) or the time cap. */

@@ -5,7 +5,7 @@
  */
 import { TICK_RATE } from '../loop';
 import { createState, newProgress, update, type GameState } from '../game/state';
-import { MAX_SAMPLES, newTracker, observe, sample, totals } from './metrics';
+import { MAX_SAMPLES, newTracker, observe, sample, totals, trackBest } from './metrics';
 import type { AscendEvent, BotCtx, ResolvedRun, RunResult } from './types';
 
 /** The bot's RNG seed: the run seed, scrambled so it never matches a game stream. */
@@ -65,6 +65,7 @@ export function runWithState(run: ResolvedRun): { state: GameState; result: RunR
           best: prev.best,
           coins: prev.coins,
         });
+        trackBest(tr, state, now);
         if (until > 0 && state.ascends - startAscends >= until) {
           finished = true;
           break;
@@ -112,6 +113,7 @@ export function runWithState(run: ResolvedRun): { state: GameState; result: RunR
       waits: ctx.waits,
       actions: ctx.actions,
       drops: tr.dropLog,
+      bestLog: tr.bestLog,
       totals: totals(tr, state, now),
     },
   };

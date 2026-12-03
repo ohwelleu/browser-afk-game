@@ -1,8 +1,8 @@
 /**
  * Timeline of one run: when the player buys, upgrades and waits.
  *
- * - top panel: the best stage reached (step line, neutral ink), with waiting
- *   periods as a light wash behind it and every reset (ascend) as a dashed
+ * - top panel: the best stage reached (step line, neutral ink), with long
+ *   waits (nothing affordable for `minWait` seconds or more) as a light wash and every reset (ascend) as a dashed
  *   vertical line through the whole chart;
  * - under it, one lane per kind of event (at most three: the all-pairs
  *   validated colour slots), a 2px tick per event. Events closer than 2px are
@@ -48,6 +48,8 @@ export interface TimelineSpec {
   lanes: TimelineLane[];
   waits: { from: number; to: number; tip: string[] }[];
   resets: { x: number; label: string }[];
+  /** Shortest wait drawn, in seconds (default 30). */
+  minWait?: number;
   emptyText?: string;
 }
 
@@ -93,38 +95,23 @@ export function timeline(spec: TimelineSpec): ChartOut {
   const sx = (v: number) => X.scale(Math.min(x1, Math.max(x0, v)));
   const hover: PointHover = { pts: [], tips: [] };
   const chartBottom = lanesTop + spec.lanes.length * LANE_H;
+  // A wait is drawn from `minWait` seconds, and never thinner than about 2px.
+  const minWait = Math.max(spec.minWait ?? 30, ((x1 - x0) * 2) / (size.width - m.left - m.right));
 
   let body = yAxis(Y.scale, Y.ticks, 'stage', m, size);
   body += xAxis(X.scale, X.ticks, 'time', m, size);
   body += axisTitles(m, size, spec.x.label, 'Best stage');
 
-  // Waits: merged when they touch (under 1px apart), drawn behind everything.
-  const waits = [...spec.waits].sort((a, b) => a.from - b.from);
-  const merged: { a: number; b: number; tips: string[][]; total: number }[] = [];
-  for (const w of waits) {
+  // Waits: only the long ones (a buyer waits a few seconds between most purchases, which
+  // would shade everything). Each is at least 1px so a short one still shows.
+  for (const w of spec.waits) {
+    if (!(w.to - w.from >= minWait)) continue;
     const a = sx(w.from);
-    const b = sx(w.to);
-    const last = merged[merged.length - 1];
-    if (last && a - last.b < 1) {
-      last.b = Math.max(last.b, b);
-      last.tips.push(w.tip);
-      last.total += w.to - w.from;
-    } else merged.push({ a, b, tips: [w.tip], total: w.to - w.from });
-  }
-  for (const g of merged) {
-    const w = Math.max(0.5, g.b - g.a);
-    body += `<rect class="wait" x="${r2(g.a)}" y="${m.top}" width="${r2(w)}" height="${PLOT_H}"/>`;
-    if (w >= WAIT_TIP_PX) {
-      hover.pts.push(r2(g.a + w / 2), r2(m.top + 10));
-      hover.tips.push(
-        g.tips.length === 1
-          ? g.tips[0]
-          : [
-              `${g.tips.length} waits in a row`,
-              `${fmtDuration(g.total)}  waiting in all`,
-              ...g.tips[0].slice(1),
-            ],
-      );
+    const width = Math.max(1, sx(w.to) - a);
+    body += `<rect class="wait" x="${r2(a)}" y="${m.top}" width="${r2(width)}" height="${PLOT_H}"/>`;
+    if (width >= WAIT_TIP_PX) {
+      hover.pts.push(r2(a + width / 2), r2(m.top + 10));
+      hover.tips.push(w.tip);
     }
   }
 

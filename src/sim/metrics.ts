@@ -42,6 +42,7 @@ export type Tracker = {
   samples: Sample[];
   milestones: Milestone[];
   dropLog: DropEvent[];
+  bestLog: { tick: number; t: number; best: number }[];
 };
 
 /*
@@ -60,6 +61,7 @@ export function newTracker(s: GameState): Tracker {
     samples: [],
     milestones: [{ level: s.best, tick: 0, t: 0 }],
     dropLog: [],
+    bestLog: [{ tick: 0, t: 0, best: s.best }],
   };
 }
 
@@ -82,11 +84,19 @@ export function observe(tr: Tracker, s: GameState, now: number): void {
       }
     }
   }
+  trackBest(tr, s, now);
   // `best` drops back on an ascend; milestones keep the first time each level was reached.
   for (let level = tr.top + 1; level <= s.best; level++) {
     tr.milestones.push({ level, tick: now, t: seconds(now) });
   }
   tr.top = Math.max(tr.top, s.best);
+}
+
+/** Logs `best` at `now` when it changed (the runner also calls it right after an ascend). */
+export function trackBest(tr: Tracker, s: GameState, now: number): void {
+  if (tr.bestLog[tr.bestLog.length - 1].best !== s.best) {
+    tr.bestLog.push({ tick: now, t: seconds(now), best: s.best });
+  }
 }
 
 /** Adds a sample of `s` at play tick `now`. */
