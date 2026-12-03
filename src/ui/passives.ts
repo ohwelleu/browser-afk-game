@@ -89,10 +89,17 @@ export function optionLine(
   };
 }
 
-/** A tier badge: a framed box with the tier letter; S+ gets the rainbow frame and sparkles. */
+/**
+ * A tier badge: a framed box with the tier letter. S gets the gold flowing frame (the
+ * plain border is transparent for S in gear.ts, so the frame must be there); S+ gets
+ * the rainbow frame and sparkles. The other tiers keep the plain coloured border.
+ */
 export function tierBadge(t: PassiveTier): string {
   if (t === 'SS') {
     return `<span class="tier tc-SS rainbow-frame rainbow-glow"><b class="rainbow">${tierLabel(t)}</b><span class="sparkle rainbow" aria-hidden="true">✦</span><span class="sparkle rainbow" aria-hidden="true">✦</span></span>`;
+  }
+  if (t === 'S') {
+    return `<span class="tier tc-S rainbow-frame gold"><b>${tierLabel(t)}</b></span>`;
   }
   return `<span class="tier tc-${t}"><b>${tierLabel(t)}</b></span>`;
 }
