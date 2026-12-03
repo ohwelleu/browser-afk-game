@@ -133,3 +133,93 @@ export function summaryMarkdown(
   if (errors.length) out.push('', `${errors.length} run(s) failed; see progress.log.`);
   return out.join('\n') + '\n';
 }
+
+/**
+ * The item scenarios' section of `summary.md`: per run, the owner's columns
+ * (policy, seed, time to finish, drops, equips, S tier items), then the median
+ * per variant with its time to finish against `baseline` (the reference player).
+ */
+export function itemSummaryMarkdown(
+  results: RunResult[],
+  about: Record<string, string>,
+  baseline: string,
+): string {
+  const out = ['## Item scenarios', ''];
+  const variants = [...new Set(results.map((r) => r.meta.bot))];
+  for (const v of variants) out.push(`- \`${v}\`: ${about[v] ?? ''}`);
+  out.push(
+    '',
+    row([
+      'Policy',
+      'Seed',
+      'Time to finish',
+      'Drops',
+      'Item equips',
+      'S tier items',
+      'DPS gain per equip (median)',
+    ]),
+    row(['---', '---', '---:', '---:', '---:', '---:', '---:']),
+  );
+  const gains = (r: RunResult) =>
+    r.actions
+      .filter((a) => a.kind === 'equip' && a.item && a.dpsBefore)
+      .map((a) => a.dpsAfter! / a.dpsBefore! - 1);
+  const pct = (x: number) =>
+    Number.isFinite(x) ? `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1)}%` : '–';
+  for (const r of results) {
+    const f = runFacts(r);
+    out.push(
+      row([
+        r.meta.bot,
+        r.meta.seed,
+        f.finished
+          ? formatTime(f.finishT)
+          : `not finished (${r.ascends.length}/${r.meta.untilAscends})`,
+        f.drops,
+        f.equips,
+        f.sTier,
+        pct(median(gains(r))),
+      ]),
+    );
+  }
+  out.push(
+    '',
+    '### Median per item scenario',
+    '',
+    row([
+      'Policy',
+      'Runs',
+      'Finished',
+      'Time to finish',
+      `vs \`${baseline}\``,
+      'Drops',
+      'Item equips',
+      'S tier items',
+    ]),
+    row(['---', '---:', '---:', '---:', '---:', '---:', '---:', '---:']),
+  );
+  const finishOf = (v: string) => {
+    const fs = results.filter((r) => r.meta.bot === v).map(runFacts);
+    return fs.filter((f) => f.finished).length * 2 > fs.length
+      ? median(fs.map((f) => f.finishT))
+      : NaN;
+  };
+  const base = finishOf(baseline);
+  for (const v of variants) {
+    const fs = results.filter((r) => r.meta.bot === v).map(runFacts);
+    const t = finishOf(v);
+    out.push(
+      row([
+        v,
+        fs.length,
+        `${fs.filter((f) => f.finished).length}/${fs.length}`,
+        Number.isFinite(t) ? formatTime(t) : 'not finished',
+        Number.isFinite(t) && Number.isFinite(base) ? `×${(t / base).toFixed(2)}` : '–',
+        Math.round(median(fs.map((f) => f.drops))),
+        Math.round(median(fs.map((f) => f.equips))),
+        Math.round(median(fs.map((f) => f.sTier))),
+      ]),
+    );
+  }
+  return out.join('\n') + '\n';
+}

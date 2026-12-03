@@ -5,6 +5,7 @@
 import { ITEM_TIERS, STAGES_PER_WORLD } from '../game/balance';
 import { formatNumber } from '../game/format';
 import { TICK_RATE } from '../loop';
+import { applyTunings, resetTuning } from './tuning';
 import { BOT_SPECS, makeBot, type BotSpec } from './bots';
 import { END_ASCENDS, parseDuration, runScenario } from './run';
 import type { Bot, RunResult } from './types';
@@ -13,9 +14,24 @@ export { MAX_SAMPLES } from './metrics';
 export { END_ASCENDS, parseDuration, runScenario, runWithState, sampleSpacing } from './run';
 export { BOT_SPECS, makeBot, REFERENCE_BOT, STALLED_AFTER, type BotSpec } from './bots';
 export { EQUIP_POLICIES, type EquipPolicy } from './bots/equip';
-export { applyTunings, tuningKeys } from './tuning';
+export { applyTunings, getTuning, resetTuning, tuningKeys } from './tuning';
 export { toReportInput } from './report-input';
-export { runFacts, summaryMarkdown, type RunError, type RunNote } from './summary';
+export {
+  botVariants,
+  DROP_KEYS,
+  dropTuning,
+  itemVariants,
+  LUCK,
+  type Variant,
+  type VariantGroup,
+} from './scenarios';
+export {
+  itemSummaryMarkdown,
+  runFacts,
+  summaryMarkdown,
+  type RunError,
+  type RunNote,
+} from './summary';
 export type * from './types';
 
 /**
@@ -56,6 +72,8 @@ export type SimOptions = {
   over?: Partial<Omit<BotSpec, 'id'>>;
   /** Id for the result (default: the bot's name). */
   id?: string;
+  /** Tuning overrides for this run (`npm run sim -- --list` has the keys), reset afterwards. */
+  tuning?: Record<string, number>;
 };
 
 export const DEFAULTS = { bot: 'idle', seed: 1, duration: '1h', sample: '60s' } as const;
@@ -67,14 +85,26 @@ export function simulate(opts: SimOptions = {}): RunResult {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
     throw new Error(`Bad seed ${seed}: use a whole number from 0 to 4294967295`);
   }
-  return runScenario({
-    bot: makeBot(spec),
-    seed,
-    durationTicks: parseDuration(opts.duration ?? DEFAULTS.duration),
-    sampleTicks: parseDuration(opts.sample ?? DEFAULTS.sample),
-    version: opts.version,
-    untilAscends: opts.untilAscends ?? END_ASCENDS,
-  });
+  const durationTicks = parseDuration(opts.duration ?? DEFAULTS.duration);
+  const sampleTicks = parseDuration(opts.sample ?? DEFAULTS.sample);
+  const tuning = opts.tuning ?? {};
+  // Overrides change module state: applied for this run only (a typo throws before anything runs).
+  applyTunings(tuning);
+  try {
+    const r = runScenario({
+      bot: makeBot(spec),
+      seed,
+      durationTicks,
+      sampleTicks,
+      version: opts.version,
+      untilAscends: opts.untilAscends ?? END_ASCENDS,
+    });
+    r.meta.spec = spec;
+    r.meta.tuning = { ...tuning };
+    return r;
+  } finally {
+    if (Object.keys(tuning).length) resetTuning();
+  }
 }
 
 /** Stage level as the game shows it: 1 → `1.1`, 7 → `2.1`. */

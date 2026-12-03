@@ -4,6 +4,7 @@
  */
 import type { ItemSlot, ItemTier } from '../game/balance';
 import type { Rng } from '../game/rng';
+import type { BotSpec } from './bots';
 import type { GameState, Progress } from '../game/state';
 
 /** What a bot sees besides the state: the clock, its own RNG and the event log it writes to. */
@@ -212,6 +213,10 @@ export type RunResult = {
     version: string;
     /** Ascends that finish the run (0 = time cap only). */
     untilAscends: number;
+    /** The bot's policies, when the run came from `simulate`. */
+    spec?: BotSpec;
+    /** Tuning overrides the run used (`{}` = the game's own numbers), when from `simulate`. */
+    tuning?: Record<string, number>;
   };
   /**
    * Why the run stopped: `finished` (did its last ascend) or `cap` (time ran
