@@ -69,8 +69,8 @@ export class RainField {
   private rainbow = 0;
   private yellow = 0;
   private lastTick = Number.NaN;
-  /** Height the lines were spread over; a different one (first real size, resize) spreads them again. */
-  private spreadHeight = Number.NaN;
+  /** Area the lines were spread over; a different one (first real size, resize) spreads them again. */
+  private readonly spreadArea: RainArea = { left: NaN, right: NaN, top: NaN, bottom: NaN };
 
   /** Streaks currently shown. */
   get count(): number {
@@ -84,8 +84,18 @@ export class RainField {
   advance(ticks: number, counts: RainCounts, area: RainArea, reduced = false): void {
     const height = area.bottom - area.top;
     // The game draws once before it knows its size, so the first area can be tiny: spread again.
-    const respread = height !== this.spreadHeight;
-    this.spreadHeight = height;
+    // The zone is always as tall as the hero, so compare the whole area, not just the height:
+    // the real size only moves it, and the lines would all be pushed to its top row.
+    const a = this.spreadArea;
+    const respread =
+      a.left !== area.left ||
+      a.right !== area.right ||
+      a.top !== area.top ||
+      a.bottom !== area.bottom;
+    a.left = area.left;
+    a.right = area.right;
+    a.top = area.top;
+    a.bottom = area.bottom;
     const before = respread ? 0 : this.count;
     this.rainbow = counts.rainbow;
     this.yellow = counts.yellow;
