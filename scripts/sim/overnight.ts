@@ -219,6 +219,13 @@ async function main(argv: string[]): Promise<void> {
     const rs = ofGroup(group);
     if (!rs.length) continue;
     try {
+      // Item variants are labelled by policy alone (`power · lucky`), so chart labels fit.
+      const labels = Object.fromEntries(
+        variants.map((v) => [
+          v.id,
+          v.id.replace(/^items-/, '').replace(/-(un)?lucky$/, ' · $1lucky'),
+        ]),
+      );
       const input = sim.toReportInput(rs, {
         name,
         seed: first,
