@@ -44,9 +44,11 @@ describe('passive texts', () => {
     ).toBe('Attack speed +6%, Defence +8');
   });
 
-  it('S+ badges get the rainbow frame, others a plain tier frame', () => {
+  it('S gets the gold frame, S+ the rainbow frame, others a plain tier frame', () => {
     expect(tierBadge('SS')).toContain('rainbow-frame');
     expect(tierBadge('SS')).toContain('S+');
+    // S has a transparent plain border (gear.ts), so the badge needs the gold frame to have any border.
+    expect(tierBadge('S')).toBe('<span class="tier tc-S rainbow-frame gold"><b>S</b></span>');
     expect(tierBadge('A')).toBe('<span class="tier tc-A"><b>A</b></span>');
   });
 });
