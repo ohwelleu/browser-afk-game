@@ -26,9 +26,9 @@ export interface GameAudio {
   setTrack(id: string): void;
 }
 
-/** A playing track. `stop()` fades it out and frees its nodes. */
+/** A playing track. `stop()` fades it out (over `fade` seconds) and frees its nodes. */
 export interface TrackHandle {
-  stop(): void;
+  stop(fade?: number): void;
 }
 
 /** Credit shown in the sound settings while the track is selected. */

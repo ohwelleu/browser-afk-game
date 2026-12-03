@@ -3,14 +3,17 @@ import type { Track, TrackCredit, TrackHandle } from './types';
 /** Seconds for a track to fade in/out when switching. */
 export const FADE = 0.4;
 
+/** Seconds for music to fade when switched off: short, so notes already scheduled ahead cut out at once. */
+export const QUICK_FADE = 0.03;
+
 /** Fade a track's output to 0, then disconnect it once tails have rung out. Returns the end time. */
-export function fadeOut(ctx: BaseAudioContext, gain: GainNode, tail = 3): number {
+export function fadeOut(ctx: BaseAudioContext, gain: GainNode, tail = 3, fade = FADE): number {
   const now = ctx.currentTime;
   gain.gain.cancelScheduledValues(now);
   gain.gain.setValueAtTime(gain.gain.value, now);
-  gain.gain.linearRampToValueAtTime(0, now + FADE);
-  setTimeout(() => gain.disconnect(), (FADE + tail) * 1000);
-  return now + FADE;
+  gain.gain.linearRampToValueAtTime(0, now + fade);
+  setTimeout(() => gain.disconnect(), (fade + tail) * 1000);
+  return now + fade;
 }
 
 const buffers = new WeakMap<BaseAudioContext, Map<string, Promise<AudioBuffer>>>();
@@ -70,9 +73,9 @@ export function fileTrack(id: string, url: string, options: FileTrackOptions = {
         })
         .catch((e) => console.warn(`[audio] track "${id}" failed to load`, e));
       return {
-        stop() {
+        stop(fade = FADE) {
           stopped = true;
-          const end = fadeOut(ctx, gain, 0.1);
+          const end = fadeOut(ctx, gain, 0.1, fade);
           source?.stop(end);
         },
       };

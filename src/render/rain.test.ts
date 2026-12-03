@@ -274,6 +274,30 @@ describe('RainField', () => {
     expect(Math.max(...tops) - Math.min(...tops)).toBeGreaterThan((AREA.bottom - AREA.top) / 2);
   });
 
+  it('spreads the lines when the first area was the same height but higher up (page start)', () => {
+    // The real zone is always as tall as the hero, so only its position changes between the
+    // game's first 1 x 1 frame and the real size. The lines must not all end up in one row.
+    const f = new RainField();
+    const counts = rainForItems(1, 2); // 15 lines
+    const tiny: RainArea = { left: 0, right: 1, top: -60, bottom: H - 10 - 60 };
+    f.advance(0, counts, tiny);
+    f.advance(1, counts, AREA);
+    const { ctx, rects } = fakeCtx();
+    f.draw(ctx, 1, palette, AREA);
+    const ls = lines(rects);
+    expect(ls).toHaveLength(counts.rainbow + counts.yellow);
+    // Each line's start (top of its cut-off drawing) differs from most others and stays inside.
+    const tops = ls.map((l) => l[0].y);
+    expect(new Set(tops).size).toBeGreaterThan(RAIN_LINES_PER_ITEM);
+    expect(Math.max(...tops) - Math.min(...tops)).toBeGreaterThan((AREA.bottom - AREA.top) / 2);
+    for (const r of rects) {
+      expect(r.y).toBeGreaterThanOrEqual(AREA.top);
+      expect(r.y + r.h).toBeLessThanOrEqual(AREA.bottom);
+      expect(r.x).toBeGreaterThanOrEqual(AREA.left);
+      expect(r.x).toBeLessThan(AREA.right);
+    }
+  });
+
   it('shows all 5 lines of every item on screen, every frame (1 item = 5, 2 items = 10)', () => {
     for (const [sPlus, sItems] of [
       [1, 0],
