@@ -1,0 +1,27 @@
+[2026-12-03T20:44:22.844Z] start · 25 runs · game v0.5.0 · bots: idle, idle-greedy, idle-greedy-asap, greedy, cheap-first · seeds 1–5 · finished at 5 ascends, cap 7d of play · 7 worker(s) · writing /tmp/claude-1000/-home-redpanda--t3-worktrees-browser-afk-game-code-sim-bots-437c2b2afa8d5b09/827b6313-8d8a-4611-a0ff-1238626fab40/scratchpad/full/overnight-20261203-2244
+[2026-12-03T20:44:30.229Z] 1/25 idle-greedy seed 2: finished in 4h 27m · 1240 purchases · 7.3 s
+[2026-12-03T20:44:30.404Z] 2/25 idle-greedy seed 1: finished in 3h 47m · 1224 purchases · 7.5 s
+[2026-12-03T20:44:37.967Z] 3/25 idle-greedy seed 3: finished in 3h 57m · 1241 purchases · 7.7 s
+[2026-12-03T20:44:38.760Z] 4/25 idle-greedy seed 4: finished in 4h 09m · 1239 purchases · 8.3 s
+[2026-12-03T20:44:44.011Z] 5/25 idle-greedy-asap seed 1: finished in 2h 48m · 980 purchases · 5.2 s
+[2026-12-03T20:44:46.611Z] 6/25 idle-greedy seed 5: finished in 4h 10m · 1254 purchases · 8.6 s
+[2026-12-03T20:44:46.652Z] 7/25 idle seed 4: cap reached with 0 ascend(s) · 0 purchases · 23.7 s
+[2026-12-03T20:44:47.415Z] 8/25 idle seed 1: cap reached with 0 ascend(s) · 0 purchases · 24.5 s
+[2026-12-03T20:44:49.105Z] 9/25 idle seed 2: cap reached with 0 ascend(s) · 0 purchases · 26.2 s
+[2026-12-03T20:44:49.427Z] 10/25 idle seed 5: cap reached with 0 ascend(s) · 0 purchases · 26.5 s
+[2026-12-03T20:44:49.476Z] 11/25 idle seed 3: cap reached with 0 ascend(s) · 0 purchases · 26.5 s
+[2026-12-03T20:44:49.537Z] 12/25 idle-greedy-asap seed 2: finished in 3h 04m · 987 purchases · 5.5 s
+[2026-12-03T20:44:52.175Z] 13/25 idle-greedy-asap seed 3: finished in 2h 53m · 992 purchases · 5.5 s
+[2026-12-03T20:44:53.286Z] 14/25 idle-greedy-asap seed 5: finished in 3h 16m · 991 purchases · 5.8 s
+[2026-12-03T20:44:53.960Z] 15/25 idle-greedy-asap seed 4: finished in 4h 09m · 1025 purchases · 7.2 s
+[2026-12-03T20:44:58.115Z] 16/25 greedy seed 1: finished in 10h 34m · 1202 purchases · 8.9 s
+[2026-12-03T20:44:59.586Z] 17/25 greedy seed 4: finished in 11h 29m · 1198 purchases · 10.0 s
+[2026-12-03T20:44:59.795Z] 18/25 greedy seed 3: finished in 13h 11m · 1161 purchases · 10.2 s
+[2026-12-03T20:45:00.270Z] 19/25 cheap-first seed 1: finished in 5h 55m · 1957 purchases · 6.9 s
+[2026-12-03T20:45:00.767Z] 20/25 cheap-first seed 2: finished in 5h 46m · 1939 purchases · 6.7 s
+[2026-12-03T20:45:02.082Z] 21/25 greedy seed 5: finished in 11h 45m · 1209 purchases · 9.8 s
+[2026-12-03T20:45:02.966Z] 22/25 greedy seed 2: finished in 19h 43m · 1239 purchases · 13.4 s
+[2026-12-03T20:45:03.298Z] 23/25 cheap-first seed 3: finished in 6h 19m · 2018 purchases · 5.1 s
+[2026-12-03T20:45:03.915Z] 24/25 cheap-first seed 4: finished in 5h 37m · 1953 purchases · 4.2 s
+[2026-12-03T20:45:04.108Z] 25/25 cheap-first seed 5: finished in 5h 21m · 1910 purchases · 4.2 s
+[2026-12-03T20:45:05.418Z] done · 25 ok, 0 failed · 42.6 s · /tmp/claude-1000/-home-redpanda--t3-worktrees-browser-afk-game-code-sim-bots-437c2b2afa8d5b09/827b6313-8d8a-4611-a0ff-1238626fab40/scratchpad/full/overnight-20261203-2244/summary.md
