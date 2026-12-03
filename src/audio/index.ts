@@ -1,4 +1,5 @@
 import { createSfx, SFX_NAMES } from './sfx';
+import { QUICK_FADE } from './track';
 import { DEFAULT_TRACK, TRACKS } from './tracks';
 import type { GameAudio, SfxName, Track, TrackCredit, TrackHandle } from './types';
 
@@ -66,7 +67,8 @@ export function createAudio(): GameAudio {
   };
 
   function playTrack(): void {
-    current?.stop();
+    // Switching to another track crossfades; switching the music off cuts out almost at once.
+    current?.stop(trackId ? undefined : QUICK_FADE);
     current = undefined;
     if (!ctx || !musicBus || !trackId) return;
     const track = TRACKS[trackId];

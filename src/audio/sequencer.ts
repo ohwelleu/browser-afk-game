@@ -63,9 +63,11 @@ export function synthTrack(id: string, song: SynthSong): SynthTrack {
       const timer = setInterval(tick, TICK_MS);
 
       return {
-        stop() {
+        stop(fade = FADE) {
           clearInterval(timer);
-          voices.stop?.(fadeOut(ctx, gain));
+          // Fade first: `voices.stop?.(fadeOut(...))` would skip the fade for tracks without stop().
+          const end = fadeOut(ctx, gain, 3, fade);
+          voices.stop?.(end);
         },
       };
     },
