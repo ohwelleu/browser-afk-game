@@ -58,6 +58,10 @@ h3 { font-size: 13px; margin: 12px 0 0; font-weight: 600; color: var(--ink-2); }
 .viz-svg .area-gap { fill: none; stroke: var(--surface); stroke-width: 2; }
 .viz-svg .range { stroke-width: 2; stroke-linecap: round; }
 .viz-svg .ring { stroke: var(--surface); stroke-width: 2; }
+.viz-svg .wait { fill: var(--muted); opacity: 0.18; }
+.viz-svg .reset { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.viz-svg .stage-line { stroke: var(--ink-1); }
+.viz-svg .mark { stroke-width: 2; stroke-linecap: round; }
 .viz-svg .xhair { stroke: var(--ink-2); stroke-width: 1; pointer-events: none; }
 .viz-svg .pt-focus { fill: none; stroke: var(--ink-1); stroke-width: 1.5; pointer-events: none; }
 .viz-svg .hit { fill: transparent; cursor: crosshair; }

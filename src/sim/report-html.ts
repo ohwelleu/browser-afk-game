@@ -50,6 +50,7 @@ import { PAGE_JS, pageCss } from './chart/page.ts';
 import { categorical, sequential, sequentialSteps, type SeriesStyle } from './chart/palette.ts';
 import { quantile, type ScaleType } from './chart/scale.ts';
 import { scatter } from './chart/scatter.ts';
+import { timeline, type TimelineLane } from './chart/timeline.ts';
 import {
   legendHtml,
   type ChartOut,
@@ -156,8 +157,12 @@ export function buildReport(input: ReportInput): string {
   const wall = hasWallTime(input);
   const clocks: Clock[] = wall ? ['play', 'wall'] : ['play'];
   const scales: ScaleType[] = ['log', 'linear'];
+  const seeds = [...new Set(variants.flatMap((v) => v.runs.map((r) => r.seed)))].sort(
+    (a, b) => a - b,
+  );
   const ctx = new Ctx({
     variant: variants[0]?.id ?? '',
+    seed: String(seeds[0] ?? ''),
     xscale: sc.report?.xAxis ?? 'log',
     clock: 'play',
     world: '2',
@@ -221,6 +226,14 @@ export function buildReport(input: ReportInput): string {
           'Variant (KPIs, charts 3, 4, 5, 6, 8)',
           variants.map((v) => [v.id, v.label]),
           ctx.defaults.variant,
+        )
+      : '') +
+    (seeds.length > 1
+      ? sel(
+          'seed',
+          'Seed (timeline)',
+          seeds.map((x) => [String(x), `Seed ${x}`]),
+          ctx.defaults.seed,
         )
       : '') +
     sel(
@@ -898,10 +911,13 @@ export function buildReport(input: ReportInput): string {
     c9,
   );
 
+  const s0 = timelineSection(ctx, variants);
+
   header += filters;
   const body = [
     `<section aria-label="Key numbers">${kpis}</section>`,
     `<div style="height:16px"></div>`,
+    s0,
     s1,
     s2,
     s3,
@@ -934,6 +950,128 @@ ${body}
 </body>
 </html>
 `;
+}
+
+/** Timeline lanes: new things bought, upgrades, item equips and boss picks. */
+const LANES = ['Buys', 'Upgrades', 'Items, picks'] as const;
+
+function laneOf(kind: string, levelFrom?: number): (typeof LANES)[number] {
+  if (kind === 'weaponBuy' || (kind === 'companion' && levelFrom === 0)) return 'Buys';
+  if (kind === 'equip' || kind === 'pick') return 'Items, picks';
+  return 'Upgrades';
+}
+
+/**
+ * "Run timeline": per bot and seed, the best stage over play time with waits
+ * shaded, one lane per kind of event, and a dashed line at every reset.
+ * Under it, the time of every run segment (start → reset 1 → … → reset 5).
+ */
+function timelineSection(ctx: Ctx, variants: ReportVariant[]): string {
+  let html = legendHtml([
+    { color: 'var(--ink-1)', dash: '', label: 'Best stage', mark: 'line' },
+    { color: 'var(--muted)', dash: '', label: 'Waiting 30 s or more', mark: 'rect' },
+    { color: 'var(--ink-2)', dash: '4 3', label: 'Reset (ascend)', mark: 'line' },
+    ...LANES.map((l, i) => ({ ...categorical(i), label: l, mark: 'rect' as const })),
+  ]);
+  const segRows: (string | number)[][] = [];
+  const maxSegs = Math.max(
+    0,
+    ...variants.flatMap((v) => v.runs.map((r) => r.ascends?.length ?? 0)),
+  );
+  for (const v of variants) {
+    for (const r of v.runs) {
+      const lanes: TimelineLane[] = LANES.map((label, i) => ({
+        ...categorical(i),
+        label,
+        events: [],
+      }));
+      const lane = (name: (typeof LANES)[number]) => lanes[LANES.indexOf(name)];
+      for (const p of r.purchases ?? []) {
+        const lv =
+          p.levelTo !== undefined && p.levelFrom !== undefined && p.levelTo - p.levelFrom > 1;
+        lane(laneOf(p.kind, p.levelFrom)).events.push({
+          x: p.t,
+          tip: [
+            `${p.target ?? p.kind}${p.levelTo !== undefined ? ` ${p.levelFrom ?? 0}→${p.levelTo}` : ''}${lv ? ' (in one go)' : ''}`,
+            ...(p.cost !== undefined ? [`${fmtNum(p.cost)}  coins`] : []),
+            ...(p.coinsBefore !== undefined
+              ? [`${fmtNum(p.coinsBefore)} → ${fmtNum(p.coinsAfter ?? 0)}  coins held`]
+              : []),
+            ...(p.level !== undefined ? [`${fmtStage(p.level)}  stage`] : []),
+          ],
+        });
+      }
+      for (const a of r.actions ?? []) {
+        lane(laneOf(a.kind)).events.push({ x: a.t, tip: [`${a.kind} ${a.target}`] });
+      }
+      let prev = 0;
+      const resets = (r.ascends ?? []).map((a, i) => {
+        const seg = a.t - prev;
+        prev = a.t;
+        return { x: a.t, label: `#${i + 1}`, seg, best: a.level };
+      });
+      const end = r.end?.t ?? lastSample(r)?.t ?? 0;
+      html += ctx.plot(
+        timeline({
+          title: `Run timeline, ${v.label}, seed ${r.seed}`,
+          x: { type: 'linear', kind: 'time', label: 'play time', domain: [0, Math.max(1, end)] },
+          stage: (r.bestLog ?? r.samples).map((s) => ({ x: s.t, y: s.best })),
+          lanes,
+          waits: (r.waits ?? []).map((w) => ({
+            from: w.t,
+            to: w.end,
+            tip: [
+              `${fmtDuration(w.t)} – ${fmtDuration(w.end)}`,
+              `${fmtDuration(w.end - w.t)}  waiting`,
+              ...(w.target
+                ? [`for ${w.target}${w.cost !== undefined ? ` (${fmtNum(w.cost)} coins)` : ''}`]
+                : []),
+            ],
+          })),
+          resets,
+          emptyText: 'No samples',
+        }),
+        { variant: v.id, seed: String(r.seed) },
+        `<p class="sub">${esc(
+          r.end?.reason === 'finished'
+            ? `Finished (reset ${resets.length}) after ${fmtDuration(r.end.t)} of play.`
+            : `Not finished: ${resets.length} reset(s) when the ${fmtDuration(end)} cap was reached.`,
+        )}${resets.length ? ` Segments: ${esc(resets.map((x) => `#${x.label.slice(1)} ${fmtDuration(x.seg)} (best ${fmtStage(x.best)})`).join(', '))}.` : ''}</p>`,
+      );
+      segRows.push([
+        v.label,
+        r.seed,
+        ...Array.from({ length: maxSegs }, (_, i) =>
+          resets[i] ? fmtDuration(resets[i].seg) : '–',
+        ),
+        r.end?.reason === 'finished' ? fmtDuration(r.end.t) : 'not finished',
+        (r.purchases ?? []).length,
+        fmtDuration(Math.max(0, ...(r.waits ?? []).map((w) => w.end - w.t))),
+      ]);
+    }
+  }
+  html += details(
+    table(
+      [
+        'Variant',
+        'Seed',
+        ...Array.from({ length: maxSegs }, (_, i) =>
+          i === 0 ? 'Start → reset 1' : `Reset ${i} → ${i + 1}`,
+        ),
+        'Time to finish',
+        'Purchases',
+        'Longest wait',
+      ],
+      segRows,
+    ),
+    'Run segments (table)',
+  );
+  return card(
+    'timeline',
+    'Run timeline',
+    'When the player buys, upgrades and waits. Line: best stage; shaded: 30 s or more with nothing affordable (saving up for the next choice); ticks: one per event (pick a variant and a seed above); dashed: a reset.',
+    html,
+  );
 }
 
 /** JSON safe inside a `<script>` element (no `</script>`, no `<!--`). */
