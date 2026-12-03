@@ -60,6 +60,19 @@ export interface ReportPurchase {
   levelFrom?: number;
   levelTo?: number;
   cost?: number;
+  coinsBefore?: number;
+  coinsAfter?: number;
+  /** Stage level the hero was on. */
+  level?: number;
+}
+
+/** A period where the bot was saving for something it couldn't pay yet. */
+export interface ReportWait {
+  t: number;
+  /** Play time the wait ended (a purchase, an ascend or the end of the run). */
+  end: number;
+  target?: string;
+  cost?: number;
 }
 
 export interface ReportRun {
@@ -68,7 +81,13 @@ export interface ReportRun {
   /** First time `best` reached each level. */
   milestones: { level: number; t: number }[];
   purchases?: ReportPurchase[];
+  /** Each ascend: play time and the best stage reached before it. */
   ascends?: { t: number; level: number }[];
+  waits?: ReportWait[];
+  /** Choices that aren't purchases, for the timeline: item equips and boss picks. */
+  actions?: { t: number; kind: string; target: string }[];
+  /** How the run ended: finished (its last ascend) or the time cap. */
+  end?: { reason: 'finished' | 'cap'; t: number };
 }
 
 export interface ReportVariant {

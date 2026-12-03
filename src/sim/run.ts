@@ -6,7 +6,7 @@
 import { TICK_RATE } from '../loop';
 import { createState, newProgress, update, type GameState } from '../game/state';
 import { MAX_SAMPLES, newTracker, observe, sample, totals } from './metrics';
-import type { BotCtx, ResolvedRun, RunResult } from './types';
+import type { AscendEvent, BotCtx, ResolvedRun, RunResult } from './types';
 
 /** The bot's RNG seed: the run seed, scrambled so it never matches a game stream. */
 const botSeed = (seed: number): number => (seed ^ 0x27d4eb2f) >>> 0;
@@ -15,39 +15,81 @@ const botSeed = (seed: number): number => (seed ^ 0x27d4eb2f) >>> 0;
 export const sampleSpacing = (run: Pick<ResolvedRun, 'durationTicks' | 'sampleTicks'>): number =>
   Math.max(1, Math.round(run.sampleTicks), Math.ceil(run.durationTicks / MAX_SAMPLES));
 
-/** Runs `run` and returns the result together with the final state (tests compare states). */
+/** Default number of ascends that finishes a run: the owner's end of the game (5 resets). */
+export const END_ASCENDS = 5;
+
+/**
+ * Runs `run` and returns the result together with the final state (tests
+ * compare states). The run stops at the time cap, or once the bot has done
+ * `untilAscends` ascends (finished).
+ */
 export function runWithState(run: ResolvedRun): { state: GameState; result: RunResult } {
   const { bot } = run;
   const end = Math.max(0, Math.round(run.durationTicks));
   const every = sampleSpacing(run);
   const step = Math.max(1, Math.round(bot.stepTicks));
+  const until = Math.max(0, Math.round(run.untilAscends ?? 0));
 
   let state = createState(run.start ?? newProgress(run.seed));
+  const startAscends = state.ascends;
   const tr = newTracker(state);
-  const ctx: BotCtx = { tick: 0, rng: { state: botSeed(run.seed) }, purchases: [] };
-  sample(tr, state);
+  const ctx: BotCtx = {
+    tick: 0,
+    rng: { state: botSeed(run.seed) },
+    purchases: [],
+    waits: [],
+    actions: [],
+  };
+  const ascends: AscendEvent[] = [];
+  sample(tr, state, 0);
 
+  // The play clock. `state.ticks` can't be used: an ascend starts it over at 0.
+  let now = 0;
   let nextAct = 0;
   let nextSample = every;
-  while (state.ticks < end) {
-    if (state.ticks >= nextAct) {
-      ctx.tick = state.ticks;
+  let finished = false;
+  while (now < end) {
+    if (now >= nextAct) {
+      ctx.tick = now;
       const before = ctx.purchases.length;
+      const prev = state;
       state = bot.act(state, ctx);
       for (const p of ctx.purchases.slice(before)) tr.spent += p.cost;
-      nextAct = state.ticks + step;
+      if (state.ascends > prev.ascends) {
+        const last = ascends[ascends.length - 1];
+        ascends.push({
+          n: state.ascends - startAscends,
+          tick: now,
+          t: now / TICK_RATE,
+          segmentT: (now - (last?.tick ?? 0)) / TICK_RATE,
+          best: prev.best,
+          coins: prev.coins,
+        });
+        if (until > 0 && state.ascends - startAscends >= until) {
+          finished = true;
+          break;
+        }
+      }
+      nextAct = now + step;
     }
     // Never past the bot's next look, the next sample or the end: batching changes no outcome.
-    const n = Math.min(nextAct, nextSample, end) - state.ticks;
+    const n = Math.min(nextAct, nextSample, end) - now;
     state = update(state, n / TICK_RATE);
-    observe(tr, state);
-    if (state.ticks >= nextSample) {
-      sample(tr, state);
+    now += n;
+    observe(tr, state, now);
+    if (now >= nextSample) {
+      sample(tr, state, now);
       nextSample += every;
     }
   }
-  // The last sample is always the end state.
-  if (tr.samples[tr.samples.length - 1].tick !== state.ticks) sample(tr, state);
+  // The last sample is always the end state, and a wait still open ends with the run.
+  if (tr.samples[tr.samples.length - 1].tick !== now) sample(tr, state, now);
+  for (const w of ctx.waits) {
+    if (w.endTick < 0) {
+      w.endTick = now;
+      w.endT = now / TICK_RATE;
+    }
+  }
 
   return {
     state,
@@ -60,11 +102,17 @@ export function runWithState(run: ResolvedRun): { state: GameState; result: RunR
         stepTicks: step,
         start: run.start ? 'progress' : 'new',
         version: run.version ?? 'dev',
+        untilAscends: until,
       },
+      end: { reason: finished ? 'finished' : 'cap', t: now / TICK_RATE },
+      ascends,
       samples: tr.samples,
       milestones: tr.milestones,
       purchases: ctx.purchases,
-      totals: totals(tr, state),
+      waits: ctx.waits,
+      actions: ctx.actions,
+      drops: tr.dropLog,
+      totals: totals(tr, state, now),
     },
   };
 }
