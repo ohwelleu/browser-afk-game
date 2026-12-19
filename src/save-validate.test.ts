@@ -147,13 +147,22 @@ describe('validateSaveData', () => {
       stats: { crit: 0.03, itemFind: 0.07 },
     };
     const belt = { id: 2, slot: 'belt', tier: 'C', world: 1, stage: 2, stats: { defence: 2 } };
-    const gear = { ring: null, pendant: null, earring, belt, bag: [], rng: 7, nextId: 3 };
+    const gear = {
+      ring: null,
+      pendant: null,
+      earring,
+      belt,
+      bag: [],
+      unseen: [],
+      rng: 7,
+      nextId: 3,
+    };
     const r = validateSaveData({ ...valid(), items: gear }, TRACKS);
     expect(r.ok && r.progress.items).toEqual(gear);
 
     const old = { ring: null, pendant: null, bag: [], rng: 7, nextId: 1 };
     const o = validateSaveData({ ...valid(), items: old }, TRACKS);
-    expect(o.ok && o.progress.items).toEqual({ ...old, earring: null, belt: null });
+    expect(o.ok && o.progress.items).toEqual({ ...old, earring: null, belt: null, unseen: [] });
   });
 
   it('rejects an earring or belt in the wrong slot', () => {

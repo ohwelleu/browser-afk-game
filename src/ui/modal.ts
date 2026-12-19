@@ -89,6 +89,8 @@ const FOCUSABLE = 'button, input, select, textarea, [tabindex]:not([tabindex="-1
 
 export class Dialogs {
   private current: Open | null = null;
+  /** Called after a dialog closes (also when another one opens in its place). */
+  onClose: ((el: HTMLElement) => void) | null = null;
 
   constructor(
     private readonly root: ShadowRoot,
@@ -117,6 +119,7 @@ export class Dialogs {
     cur.el.hidden = true;
     this.current = null;
     if (restoreFocus) cur.opener.focus({ preventScroll: true });
+    this.onClose?.(cur.el);
   }
 
   toggle(el: HTMLElement, opener: HTMLElement): void {

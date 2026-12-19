@@ -10,7 +10,7 @@ import type { SfxName } from './audio/types';
 import { isBoss } from './game/balance';
 import { setMobAppearSpeed, validSpeed } from './game/debug-speed';
 import { formatNumber } from './game/format';
-import { grantWorldReward } from './game/items';
+import { grantWorldReward, markSeen } from './game/items';
 import {
   choosePick,
   companionClick,
@@ -56,7 +56,7 @@ import { createStatsWindow, STATS_STYLES } from './ui/stats';
 import { createPickPanel, PICK_STYLES } from './ui/pick';
 import { ASCEND_STYLES, createAscendConfirm } from './ui/ascend';
 import { ascend } from './game/ascend';
-import { createToast, GEAR_STYLES } from './ui/gear';
+import { createToast, GEAR_STYLES, refreshNewItemFlag } from './ui/gear';
 import { RAINBOW_STYLES } from './ui/rainbow';
 import { createMotion } from './motion';
 import { createNowPlaying, NOW_PLAYING_STYLES } from './ui/now-playing';
@@ -111,7 +111,7 @@ const HTML = `
         <button class="icon-btn" type="button" data-act="pause" aria-label="Pause"><img width="24" height="24" alt="" /></button>
         <button class="icon-btn" type="button" data-act="music"><img width="24" height="24" alt="" /></button>
         <button class="icon-btn" type="button" data-act="sound" aria-label="Sound settings" aria-haspopup="dialog"><img width="24" height="24" alt="" /></button>
-        <button class="icon-btn" type="button" data-act="menu" aria-label="Menu" aria-haspopup="dialog"><img width="24" height="24" alt="" /></button>
+        <button class="icon-btn" type="button" data-act="menu" aria-label="Menu" aria-haspopup="dialog"><img width="24" height="24" alt="" /><span class="new-flag" hidden></span></button>
       </div>
     </div>
     <button class="auto-btn toggle" type="button" data-act="auto" title="Auto-advance: go to the next stage after a win"></button>
@@ -184,6 +184,12 @@ export function createGame(root: ShadowRoot, host: HTMLElement, opts: GameOption
   // ── Dialogs (menu modal, sound popover): one open at a time ──────────────
 
   const dialogs = new Dialogs(root, box);
+  // Closing the menu marks the accessories it showed as seen (the "new" marks and the button badge go away).
+  dialogs.onClose = (el) => {
+    if (el !== menu.el) return;
+    const ids = menu.takeShownItems();
+    if (ids.length) act((s) => markSeen(s, ids));
+  };
   const saveLink = takeSaveLink(location, history);
   const menu = createMenu({
     act,
@@ -394,6 +400,7 @@ export function createGame(root: ShadowRoot, host: HTMLElement, opts: GameOption
     setFlag(prevStageButton, 'disabled', !stageSwitchTarget(state, 'prev'));
     setFlag(nextStageButton, 'disabled', !stageSwitchTarget(state, 'next'));
     quest.refresh(state);
+    refreshNewItemFlag(menuButton, $('.new-flag'), state.items);
     show(autoButton, state.autoAdvance ? 'AUTO ON' : 'AUTO OFF');
     autoButton.setAttribute('aria-pressed', String(state.autoAdvance));
   }

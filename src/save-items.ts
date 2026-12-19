@@ -65,12 +65,18 @@ export function loadGear(raw: unknown): Gear {
     .slice(0, ITEMS.inventorySize)
     .map(copyItem);
   const maxId = Math.max(0, ...seen);
+  const inBag = new Set(bag.map((it) => it.id));
+  // A missing list (saves before v13) means nothing is new; ids that are not in the bag are dropped.
+  const unseen = (Array.isArray(raw.unseen) ? raw.unseen : []).filter(
+    (v, i, all): v is number => isInt(v, 1) && inBag.has(v) && all.indexOf(v) === i,
+  );
   return {
     ring,
     pendant,
     earring,
     belt,
     bag,
+    unseen,
     rng: isUint32(raw.rng) ? raw.rng : randomSeed(),
     nextId: isInt(raw.nextId, maxId + 1) ? raw.nextId : maxId + 1,
   };
@@ -115,13 +121,23 @@ export function validateGear(raw: unknown, errors: string[]): Gear | null {
   } else {
     raw.bag.forEach((v, i) => check(`items.bag[${i}]`, v));
   }
+  const bagIds = new Set(Array.isArray(raw.bag) ? raw.bag.map((it) => (it as Item)?.id) : []);
+  // Optional (a hand-edited save may leave it out): missing means nothing is new.
+  if (
+    raw.unseen !== undefined &&
+    (!Array.isArray(raw.unseen) ||
+      !raw.unseen.every((v) => isInt(v, 1) && bagIds.has(v)) ||
+      new Set(raw.unseen).size !== raw.unseen.length)
+  ) {
+    errors.push('items.unseen must be a list of different ids of items in the bag.');
+  }
   if (!isUint32(raw.rng)) errors.push('items.rng must be a whole number from 0 to 4294967295.');
   const maxId = Math.max(0, ...ids);
   if (!isInt(raw.nextId, maxId + 1)) {
     errors.push(`items.nextId must be a whole number above every item id (${maxId}).`);
   }
   if (errors.length > before) return null;
-  return saveGear(raw as unknown as Gear);
+  return saveGear({ ...raw, unseen: raw.unseen ?? [] } as unknown as Gear);
 }
 
 export const saveGear = (g: Gear): Gear => ({
@@ -130,6 +146,7 @@ export const saveGear = (g: Gear): Gear => ({
   earring: (g.earring && copyItem(g.earring)) ?? null,
   belt: (g.belt && copyItem(g.belt)) ?? null,
   bag: g.bag.map(copyItem),
+  unseen: [...g.unseen],
   rng: g.rng,
   nextId: g.nextId,
 });
