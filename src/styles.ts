@@ -97,7 +97,11 @@ img { image-rendering: pixelated; display: block; }
 .mana-icon { flex: none; width: 24px; height: 24px; display: grid; place-items: center; }
 .mana-icon::before { content: ''; width: 11px; height: 11px; background: var(--_blue); transform: rotate(45deg); }
 .hud-center { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: bold; white-space: nowrap; }
-.stage-btn { width: 28px; height: 28px; padding: 0; line-height: 1; font-size: 1em; }
+.stage-btn { width: 28px; height: 28px; padding: 0 0 0.625em; line-height: 1; font-size: 1em; border: 0; background: transparent; }
+/* Arrow only, no frame: the hit area stays. The bottom padding lifts the glyph (it sits below the
+   baseline) onto the label's middle line; hover/focus brighten it instead of inverting a box. */
+.stage-btn:hover:not(:disabled) { color: var(--_yellow); background: transparent; }
+.stage-btn:focus-visible { color: var(--_yellow); background: transparent; outline: 3px solid var(--_yellow); outline-offset: -3px; }
 .boss { color: var(--_purple); }
 .hud-right { display: flex; justify-content: flex-end; gap: 4px; }
 .icon-btn {
