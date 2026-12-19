@@ -218,12 +218,21 @@ describe('rollDrop', () => {
     return drops / N;
   };
 
-  it('drops 0.5 % on normal mobs and 3 % on bosses (outside the early boost)', () => {
-    expect(dropRate(5)).toBeCloseTo(0.005, 3);
-    expect(dropRate(6)).toBeCloseTo(0.03, 2);
+  it('drops 2 % on normal mobs and 12 % on bosses (outside the early boost)', () => {
+    expect(dropRate(5)).toBeCloseTo(0.02, 2);
+    expect(dropRate(6)).toBeCloseTo(0.12, 2);
   });
 
-  it('mob drops are boosted early in world 1 and fade to 0.5 % by stage 5', () => {
+  it('expects 20 items per 1000 mob kills, and a boss kill is worth 6 mob kills', () => {
+    // Chosen with the simulator (2026-12-19): about 70 drops per reference run
+    // (idle-greedy, 5 resets), about 3× the drops of the old 0.5 % / 3 %.
+    for (const world of [2, 4, 7]) {
+      expect(1000 * dropChance(world, 3)).toBeCloseTo(20, 10);
+      expect(dropChance(world, 6) / dropChance(world, 3)).toBeCloseTo(6, 10);
+    }
+  });
+
+  it('mob drops are boosted early in world 1 and fade to 2 % by stage 5', () => {
     const chances = [1, 2, 3, 4, 5].map((st) => dropChance(1, st));
     expect(chances[0]).toBe(ITEMS.earlyDrop.mob);
     expect(chances[4]).toBe(ITEMS.dropChance.mob);
@@ -232,12 +241,12 @@ describe('rollDrop', () => {
     expect(dropRate(1, 100_000)).toBeCloseTo(ITEMS.earlyDrop.mob, 2);
   });
 
-  it('later drops are unchanged: late world 1, later worlds, and bosses', () => {
-    expect(dropChance(1, 5)).toBe(0.005);
-    expect(dropChance(1, 6)).toBe(0.03);
+  it('the early boost leaves late world 1, later worlds and bosses alone', () => {
+    expect(dropChance(1, 5)).toBe(0.02);
+    expect(dropChance(1, 6)).toBe(0.12);
     for (const world of [2, 3, 10]) {
-      for (const stage of [1, 2, 3, 4, 5]) expect(dropChance(world, stage)).toBe(0.005);
-      expect(dropChance(world, 6)).toBe(0.03);
+      for (const stage of [1, 2, 3, 4, 5]) expect(dropChance(world, stage)).toBe(0.02);
+      expect(dropChance(world, 6)).toBe(0.12);
     }
   });
 
