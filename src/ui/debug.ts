@@ -685,7 +685,16 @@ export function giveItem(data: SaveData, slot: ItemSlot, tier: ItemTier): SaveDa
     slot,
     tier,
   });
-  return { ...data, items: { ...g, bag: [...g.bag, item], rng: rng.state, nextId: g.nextId + 1 } };
+  return {
+    ...data,
+    items: {
+      ...g,
+      bag: [...g.bag, item],
+      unseen: [...g.unseen, item.id],
+      rng: rng.state,
+      nextId: g.nextId + 1,
+    },
+  };
 }
 
 /** Makes the gate (6.1) the highest stage reached and tops the coins up to the price. */
@@ -708,7 +717,7 @@ export function setBestItem(data: SaveData, tier: ItemTier): SaveData {
 
 export const clearBag = (data: SaveData): SaveData => ({
   ...data,
-  items: { ...data.items, bag: [] },
+  items: { ...data.items, bag: [], unseen: [] },
 });
 
 function speedOptionsHtml(speeds: readonly number[]): string {

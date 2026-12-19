@@ -329,7 +329,16 @@ describe('items in the save (v2)', () => {
       stage: 2,
       stats: { defence: 5, damage: 9, speed: 0.04, crit: 0.04 },
     };
-    const items = { ring, pendant: null, earring, belt, bag: [bagItem], rng: 42, nextId: 6 };
+    const items = {
+      ring,
+      pendant: null,
+      earring,
+      belt,
+      bag: [bagItem],
+      unseen: [bagItem.id],
+      rng: 42,
+      nextId: 6,
+    };
     const st = { ...createState(), items };
     const s = memory();
     writeSave(s, 'k', toSaveData(st, audio, '0.2.0'));
@@ -351,6 +360,7 @@ describe('items in the save (v2)', () => {
       earring: { ...ss, id: 3, slot: 'earring' as const },
       belt: { ...ss, id: 4, slot: 'belt' as const },
       bag: [{ ...ss, id: 2, slot: 'ring' as const }],
+      unseen: [],
       rng: 9,
       nextId: 5,
     };

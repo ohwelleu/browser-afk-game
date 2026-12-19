@@ -24,7 +24,7 @@ import {
 import { trackCredits } from '../audio';
 import { ascendUnlocked } from '../game/ascend';
 import { formatNumber } from '../game/format';
-import { equipItem, sellItem, unequipItem } from '../game/items';
+import { equipItem, newItemIndicator, sellItem, unequipItem } from '../game/items';
 import {
   buyCompanion,
   buyUpgrades,
@@ -261,6 +261,8 @@ export type Menu = {
   /** What to focus when the menu opens: the selected tab. */
   readonly focusTarget: HTMLElement;
   refresh(state: GameState): void;
+  /** Ids of the accessories shown since the last call: the game marks them seen when the menu closes. */
+  takeShownItems(): number[];
   /** Re-renders the pixel icons (theme change). */
   refreshIcons(): void;
   select(tab: MenuTab, focus?: boolean): void;
@@ -780,6 +782,13 @@ export function createMenu(deps: MenuDeps): Menu {
   function refresh(state: GameState): void {
     last = state;
     show($('.wallet-coins'), formatNumber(state.coins));
+    // New items: an orange square on the Inventory tab and the Accessories sub tab.
+    const fresh = newItemIndicator(state.items).count > 0;
+    for (const t of [...tabs, ...subTabsOf('inventory')]) {
+      if (t.dataset.tab === 'inventory' || t.dataset.sub === 'accessories') {
+        if (t.hasAttribute('data-new') !== fresh) t.toggleAttribute('data-new', fresh);
+      }
+    }
     const sub = currentSub[current];
     if (current === 'shop') {
       if (sub === 'character') refreshShopCharacter(state);
@@ -983,6 +992,7 @@ export function createMenu(deps: MenuDeps): Menu {
       return current === 'help' ? helpBtn : selectedTab();
     },
     refresh,
+    takeShownItems: gear.takeShown,
     refreshIcons,
     select,
     selectSub,

@@ -44,6 +44,8 @@ export type Gear = {
   belt: Item | null;
   /** Unequipped items, oldest first. At most `ITEMS.inventorySize`. */
   bag: Item[];
+  /** Ids of bag items the player has not looked at yet (the "new" mark); always a subset of the bag. */
+  unseen: number[];
   /** RNG state for drops (uint32). */
   rng: number;
   nextId: number;
@@ -58,6 +60,7 @@ export function newGear(seed: number = randomSeed()): Gear {
     earring: null,
     belt: null,
     bag: [],
+    unseen: [],
     rng: seed >>> 0,
     nextId: 1,
   };
@@ -140,7 +143,12 @@ function stash(g: Gear, rng: Rng, item: Item): DropResult {
   if (g.bag.length >= ITEMS.inventorySize) {
     return { gear: base, item, soldFor: itemSellPrice(item.world, item.stage, item.tier) };
   }
-  return { gear: { ...base, bag: [...g.bag, item] }, item, soldFor: 0 };
+  // Every new bag item starts unseen (normal drops and the world reward alike).
+  return {
+    gear: { ...base, bag: [...g.bag, item], unseen: [...g.unseen, item.id] },
+    item,
+    soldFor: 0,
+  };
 }
 
 /**
@@ -188,6 +196,26 @@ export function bestOwnedItem(g: Gear): Item | null {
     (best, it) => betterItem(best, it),
     null,
   );
+}
+
+// ── New item indicator ─────────────────────────────────────────────────────
+
+export type NewItemIndicator = {
+  /** Unseen bag items. */
+  count: number;
+  /** An unseen item is S tier or better, or beats what is worn in its slot (an empty slot counts as beaten). */
+  strong: boolean;
+};
+
+/** What the inventory button shows: nothing (count 0), a dot, or (strong) a count badge. */
+export function newItemIndicator(g: Gear): NewItemIndicator {
+  const fresh = g.bag.filter((it) => g.unseen.includes(it.id));
+  const strong = fresh.some((it) => {
+    if (it.tier === 'S' || it.tier === 'SS') return true;
+    const worn = g[it.slot];
+    return !worn || compareItems(it, worn) > 0;
+  });
+  return { count: fresh.length, strong };
 }
 
 // ── Game state hooks ───────────────────────────────────────────────────────
@@ -250,6 +278,19 @@ function withGear(s: GameState, items: Gear, coins = s.coins): GameState {
   return next;
 }
 
+const withoutId = (ids: number[], id: number): number[] =>
+  ids.includes(id) ? ids.filter((x) => x !== id) : ids;
+
+/**
+ * The player looked at the bag items `ids` (the inventory was closed after showing them): their
+ * "new" marks go away. Unchanged state when none of them had a mark.
+ */
+export function markSeen(s: GameState, ids: readonly number[]): GameState {
+  const unseen = s.items.unseen.filter((id) => !ids.includes(id));
+  if (unseen.length === s.items.unseen.length) return s;
+  return withGear(s, { ...s.items, unseen });
+}
+
 /** Equips an item from the bag; the item already in that slot goes back to the bag. */
 export function equipItem(s: GameState, id: number): GameState {
   const g = s.items;
@@ -259,7 +300,7 @@ export function equipItem(s: GameState, id: number): GameState {
   const bag = g.bag.filter((_, j) => j !== i);
   const old = g[item.slot];
   if (old) bag.splice(i, 0, old);
-  return withGear(s, { ...g, bag, [item.slot]: item });
+  return withGear(s, { ...g, bag, unseen: withoutId(g.unseen, id), [item.slot]: item });
 }
 
 /** Moves the item in `slot` back to the bag (only if the bag has room). */
@@ -275,7 +316,8 @@ export function sellItem(s: GameState, id: number): GameState {
   const item = s.items.bag.find((it) => it.id === id);
   if (!item) return s;
   const bag = s.items.bag.filter((it) => it !== item);
-  const next = withGear(s, { ...s.items, bag }, safeInt(s.coins + sellPrice(item)));
+  const unseen = withoutId(s.items.unseen, id);
+  const next = withGear(s, { ...s.items, bag, unseen }, safeInt(s.coins + sellPrice(item)));
   next.events.unshift({ type: 'sfx', name: 'coin' });
   return next;
 }

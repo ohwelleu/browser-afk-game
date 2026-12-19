@@ -54,8 +54,10 @@ export const DEFAULT_SAVE_KEY = 'afk-game';
  * 12. + `worldReward` (highest world whose boss reward was given this run);
  *    old saves get the rewarded world when the run is already past it (no
  *    surprise item), else 0
+ * 13. + `items.unseen` (ids of bag items the player has not looked at yet, the
+ *    "new" mark); old saves start with none
  */
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 export const SAVE_PREFIX = 'AFK1';
 export const backupKey = (key: string) => `${key}.bak`;
 
@@ -104,6 +106,10 @@ const MIGRATIONS: Record<number, (d: Record<string, unknown>) => void> = {
   },
   11: (d) => {
     d.worldReward = worldRewardFor(isInt(d.best, 1) ? d.best : 1);
+  },
+  12: (d) => {
+    const it = d.items;
+    if (it && typeof it === 'object' && !Array.isArray(it)) d.items = { ...it, unseen: [] };
   },
 };
 
