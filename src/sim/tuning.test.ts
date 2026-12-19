@@ -41,7 +41,7 @@ describe('tuning keys', () => {
     expect(getTuning('upgrade.growth')).toBe(1.15);
     expect(getTuning('weapons[1].price')).toBe(100);
     expect(getTuning('weapons.1.upgradeBase')).toBe(60);
-    expect(getTuning('items.dropChance.mob')).toBe(0.005);
+    expect(getTuning('items.dropChance.mob')).toBe(0.02);
     expect(getTuning('items.stats.defence.base')).toBe(0.3);
     expect(getTuning('crit.maxChance')).toBe(0.75);
     expect(getTuning('ascend.gate.world')).toBe(6);

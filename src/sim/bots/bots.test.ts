@@ -284,5 +284,7 @@ describe('named bots', () => {
       else expect(ctx.purchases.length).toBeGreaterThan(10);
       expect(effectiveDps(s)).toBeGreaterThan(0);
     }
-  });
+    // About 2 s alone; every bot weighs each drop for equipping, so leave room
+    // for a loaded machine (the full suite runs files in parallel).
+  }, 20_000);
 });

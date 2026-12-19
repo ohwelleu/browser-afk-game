@@ -201,8 +201,12 @@ export const ITEMS = {
   tierMult: { C: 1.0, B: 1.3, A: 1.6, S: 2.0, SS: 2.0 * S_PLUS_MULT } as Record<ItemTier, number>,
   /** Rarity weights of a drop, before item find. S+ is a small fraction of S (1 in 2000 drops). */
   rarity: { C: 70, B: 22, A: 7, S: 1, SS: 1 * S_PLUS_RARITY } as Record<ItemTier, number>,
-  /** Chance per kill that something drops at all (item find never changes this). */
-  dropChance: { mob: 0.005, boss: 0.03 },
+  /**
+   * Chance per kill that something drops at all (item find never changes this).
+   * A boss is worth 6 mobs. Set with the simulator: about 70 drops per
+   * reference run (idle-greedy, 5 resets).
+   */
+  dropChance: { mob: 0.02, boss: 0.12 },
   /**
    * Early-game boost for mobs in world 1: `mob` chance on stage 1, fading
    * linearly down to `dropChance.mob` on stage `untilStage` and after.
